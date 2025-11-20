@@ -1,53 +1,40 @@
 const cloudinary = require('cloudinary').v2;
 const streamifier = require('streamifier');
 
-// Cloudinary configuration (can be stored in .env)
 cloudinary.config({
-  cloud_name: 'dw0niuzdf',
-  api_key: '862679367621591',
-  api_secret: 'wO63g36BhGNYjbvrhtfbfbwxXz8'
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
-module.exports.upload = (req, res, next) => {
-  if (req.file) {
-    let streamUpload = (req) => {
-      return new Promise((resolve, reject) => {
-        // Use folder name passed in the request body (or set a default folder if none provided)
-        const folderName = req.body.folder
-        console.log(req.body)
-        console.log(folderName)
-        let stream = cloudinary.uploader.upload_stream(
-          {
-            folder: folderName // Dynamically set the folder based on the request
-          },
-          (error, result) => {
-            if (result) {
-              resolve(result);
-            } else {
-              reject(error);
-            }
-          }
-        );
+module.exports.upload = async (req, res, next) => {
+  if (!req.file) return next();
 
-        // Pipe the file stream into Cloudinary
-        streamifier.createReadStream(req.file.buffer).pipe(stream);
-      });
-    };
+  const folderName = req.body.folder || 'default_folder';
 
-    async function upload(req) {
-      try {
-        let result = await streamUpload(req);
-        req.body[req.file.fieldname] = result.secure_url; // Save Cloudinary URL in req.body
-        console.log('Upload result:', result);
-        next();
-      } catch (error) {
-        console.error('Error uploading to Cloudinary:', error);
-        res.status(500).send(`Error uploading file: ${error.message}`);
-      }
-    }
+  const streamUpload = (fileBuffer) => {
+    return new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder: folderName },
+        (error, result) => {
+          if (result) resolve(result);
+          else reject(error);
+        }
+      );
+      streamifier.createReadStream(fileBuffer).pipe(stream);
+    });
+  };
 
-    upload(req);
-  } else {
+  try {
+    const result = await streamUpload(req.file.buffer);
+    req.body[req.file.fieldname] = result.secure_url; // gán URL Cloudinary vào body
     next();
+  } catch (error) {
+    console.error('Error uploading to Cloudinary:', error);
+    return res.status(500).json({
+      code: 500,
+      message: 'Lỗi khi upload file lên Cloudinary!',
+      error: error.message,
+    });
   }
 };

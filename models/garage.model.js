@@ -1,33 +1,15 @@
-const { DataTypes } = require('sequelize');
-const { sequelize } = require('../config/connectDB'); // Import sequelize instance
+const mongoose = require("mongoose");
 
-const Garage = sequelize.define('Garage', {
-    name: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    location: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    phone_number: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    created_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-    },
-    updated_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-    },
+const garageSchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    location: { type: String, required: true },
+    phone_number: { type: String, required: true }
 }, {
-    tableName: 'garages',
-    timestamps: false,  // Ensure Sequelize doesn't add createdAt/updatedAt
-    underscored: true,  // Use snake_case for column names
+    timestamps: {
+        createdAt: "created_at",
+        updatedAt: "updated_at"
+    }
 });
 
+const Garage = mongoose.model("Garage", garageSchema, "garages");
 module.exports = Garage;

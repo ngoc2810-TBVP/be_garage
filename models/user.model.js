@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const generate = require("../admin/helpers/generate")
+const generate = require("../api/admin/helpers/generate")
 
 const userSchema = new mongoose.Schema(
   {

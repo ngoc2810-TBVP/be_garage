@@ -1,55 +1,37 @@
-const { DataTypes } = require('sequelize');
-const { sequelize } = require('../config/connectDB'); // Import sequelize instance
+const mongoose = require("mongoose");
 
-const Appointment = sequelize.define('Appointment', {
-    id: {
-        type: DataTypes.INTEGER,
-        autoIncrement: true, // Đảm bảo auto tăng
-        primaryKey: true,
-      },    
-    customer_id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
+const appointmentSchema = new mongoose.Schema({
+    customer_id: { type: mongoose.Schema.Types.ObjectId, ref: "Customer", required: true },
+    garage_id: { type: mongoose.Schema.Types.ObjectId, ref: "Garage", required: true },
+
+    technician_id: { 
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: "Technician", 
+        default: null 
     },
-    garage_id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
+
+    service_id: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Service",
+        required: true
+    }],
+
+    appointment_date: { type: Date, required: true },
+
+    status: { 
+        type: String, 
+        default: "pending",
+        enum: ["pending", "confirmed", "completed", "cancelled"]
     },
-    technician_id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-    },
-    service_id: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-   
-    appointment_date: {
-        type: DataTypes.DATE,
-        allowNull: false,
-    },
-    status: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    notes: {
-        type: DataTypes.STRING,
-        allowNull: true,
-    },
-    created_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-    },
-    updated_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-    },
+
+    notes: { type: String, default: "" }
 }, {
-    tableName: 'appointments',
-    timestamps: false,  // Ensure Sequelize doesn't add createdAt/updatedAt
-    underscored: true,  // Use snake_case for column names
+    timestamps: {
+        createdAt: "created_at",
+        updatedAt: "updated_at"
+    }
 });
 
+
+const Appointment = mongoose.model("Appointment", appointmentSchema, "appointments");
 module.exports = Appointment;

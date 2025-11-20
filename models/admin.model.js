@@ -1,41 +1,18 @@
-const { DataTypes } = require('sequelize');
-const { sequelize } = require('../config/connectDB'); // Import sequelize instance
+const mongoose = require("mongoose");
 
-const Admin = sequelize.define('Admin', {
-    username: {
-        type: DataTypes.STRING,
-        allowNull: false,
-        unique: true,
-    },
-    password_hash: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    token: {
-        type: DataTypes.STRING,
-        allowNull: true,
-    },
-    thumbnail: {
-        type: DataTypes.STRING,
-        allowNull: true,
-    },
-    full_name: {
-        type: DataTypes.STRING,
-        allowNull: true,
-    },
-    created_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-    },
-    updated_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-    },
+const adminSchema = new mongoose.Schema({
+    username: { type: String, required: true, unique: true },
+    password_hash: { type: String, required: true },
+    token: { type: String, default: null },
+    thumbnail: { type: String, default: null },
+    full_name: { type: String, default: null },
+    deleted: { type: Boolean, default: false } // quản lý xóa mềm
 }, {
-    tableName: 'admins',
-    timestamps: false,
+    timestamps: {
+        createdAt: "created_at",
+        updatedAt: "updated_at"
+    }
 });
 
+const Admin = mongoose.model("Admin", adminSchema, "admins");
 module.exports = Admin;

@@ -4,8 +4,25 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "nodemon index.js",
+    "dev": "nodemon index.js"
   },
   "author": "thaingoc",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "cloudinary": "^2.8.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "md5": "^2.3.0",
+    "mongoose": "^8.19.3",
+    "mongoose-slug-updater": "^3.3.0",
+    "multer": "^2.0.2",
+    "nodemon": "^3.1.11",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1",
+    "streamifier": "^0.1.1"
+  }
 }

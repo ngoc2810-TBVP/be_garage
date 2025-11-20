@@ -1,29 +1,14 @@
-const { DataTypes } = require('sequelize');
-const { sequelize } = require('../config/connectDB'); // Import sequelize instance
+const mongoose = require("mongoose");
 
-const Notification = sequelize.define('Notification', {
-    customer_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-    },
-    message: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    created_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-    },
-    updated_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-    },
+const notificationSchema = new mongoose.Schema({
+    customer_id: { type: mongoose.Schema.Types.ObjectId, ref: "Customer", required: true },
+    message: { type: String, required: true }
 }, {
-    tableName: 'notifications',
-    timestamps: false,  // Ensure Sequelize doesn't add createdAt/updatedAt
-    underscored: true,  // Use snake_case for column names
+    timestamps: {
+        createdAt: "created_at",
+        updatedAt: "updated_at"
+    }
 });
 
+const Notification = mongoose.model("Notification", notificationSchema, "notifications");
 module.exports = Notification;

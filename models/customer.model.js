@@ -1,38 +1,17 @@
-const { DataTypes } = require('sequelize');
-const { sequelize } = require('../config/connectDB'); // Import sequelize instance
+const mongoose = require("mongoose");
 
-const Customer = sequelize.define('Customer', {
-    full_name: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    email: {
-        type: DataTypes.STRING,
-        allowNull: false,
-        unique: true,
-    },
-    phone_number: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    address: {
-        type: DataTypes.STRING,
-        allowNull: true,
-    },
-    created_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-    },
-    updated_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-    },
+const customerSchema = new mongoose.Schema({
+    full_name: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    phone_number: { type: String, required: true },
+    address: { type: String, default: "" },
+    deleted: { type: Boolean, default: false } // quản lý xóa mềm
 }, {
-    tableName: 'customers',
-    timestamps: false,  // Ensure Sequelize doesn't add createdAt/updatedAt
-    underscored: true,  // Use snake_case for column names
+    timestamps: {
+        createdAt: "created_at",
+        updatedAt: "updated_at"
+    }
 });
 
+const Customer = mongoose.model("Customer", customerSchema, "customers");
 module.exports = Customer;

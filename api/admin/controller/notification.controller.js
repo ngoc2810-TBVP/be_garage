@@ -1,83 +1,94 @@
-const Notification = require('../../../models/notifications.model')
-const Customer = require("../../../models/customer.model")
-const Garage = require("../../../models/garage.model")
-const Appointment = require("../../../models/appointment.model")
+const Notification = require("../../../models/notifications.model");
+const Customer = require("../../../models/customer.model");
+const Garage = require("../../../models/garage.model");
+const Appointment = require("../../../models/appointment.model");
 
 module.exports.index = async (req, res) => {
   try {
-    // Fetch all notifications using Sequelize
-    const notifications = await Notification.findAll();
+    // Lấy tất cả thông báo
+    const notifications = await Notification.find({}).sort({ created_at: -1 });
 
-    console.log("notifications: ", notifications);
+    if (!notifications || notifications.length === 0) {
+      return res.json({
+        code: 404,
+        message: "Không có thông báo nào!",
+        data: [],
+      });
+    }
 
-    if (notifications.length > 0) {
-      // Map notifications to promises, fetching customer data for each
-      const notificationPromises = notifications.map(async (notification) => {
-        const { customer_id, message, created_at, updated_at } = notification.dataValues;
+    // Map notifications và lấy dữ liệu customer, appointment, garage
+    const notificationsWithMessages = await Promise.all(
+      notifications.map(async (notification) => {
+        const { customer_id, message, created_at, updated_at } = notification;
 
-        console.log("notification: ", notification.dataValues);
+        let text = message || "";
 
-        const customer = await Customer.findByPk(customer_id);
-        const appointment = await Appointment.findOne({ where: { customer_id: customer_id } });
+        if (customer_id) {
+          const customer = await Customer.findById(customer_id);
+          const appointment = await Appointment.findOne({ customer_id });
 
-        let text = "";
-
-        // Check if the appointment exists and has a garage_id
-        if (appointment && appointment.garage_id) {
-          console.log("appointment.garage_id: ", appointment.garage_id);
-          const garage = await Garage.findByPk(appointment.garage_id);
-          text = `<b>${customer.full_name}</b> - <b>${customer.phone_number}</b> đặt dịch vụ tại garage: <b>${garage.name}</b>`;
+          if (customer && appointment && appointment.garage_id) {
+            const garage = await Garage.findById(appointment.garage_id);
+            text = `<b>${customer.full_name}</b> - <b>${customer.phone_number}</b> đặt dịch vụ tại garage: <b>${garage ? garage.name : "N/A"}</b>`;
+          }
         }
 
         return {
-          id: notification.id,
+          id: notification._id,
           customer_id,
-          message: text, // Fall back to the original message if `text` is empty
+          message: text,
           created_at,
           updated_at,
         };
-      });
+      })
+    );
 
-      // Wait for all promises to resolve
-      const notificationsWithMessages = await Promise.all(notificationPromises);
-
-      // Send the response
-      res.json({
-        code: 200,
-        message: "Lấy thông báo thành công!",
-        data: notificationsWithMessages,
-      });
-    } else {
-      res.json({
-        code: 404,
-        message: "Không có thông báo nào!",
-      });
-    }
-  } catch (error) {
-    console.error("Error fetching notifications:", error); // Log error for debugging
     res.json({
+      code: 200,
+      message: "Lấy thông báo thành công!",
+      data: notificationsWithMessages,
+    });
+  } catch (error) {
+    console.error("Error fetching notifications:", error);
+    res.status(500).json({
       code: 500,
       message: "Lỗi server!",
+      error: error.message,
     });
   }
 };
 
-
 module.exports.PostQuickOrder = async (req, res) => {
   try {
-    console.log(req.body)
-    const notification = new Notification(req.body)
-    const data = await notification.save()
+    const { customer_id, message } = req.body;
+
+    if (!customer_id || !message) {
+      return res.status(400).json({
+        code: 400,
+        message: "Customer ID và message là bắt buộc!",
+      });
+    }
+
+    const notification = new Notification({
+      customer_id,
+      message,
+      created_at: new Date(),
+      updated_at: new Date(),
+    });
+
+    const data = await notification.save();
 
     res.json({
-      code: 200,
-      message: "Tạo thành công!",
-      data: data
-    })
-  } catch (e) {
-    res.json({
-      code: 400,
-      message: "Lỗi!"
-    })
+      code: 201,
+      message: "Tạo thông báo thành công!",
+      data,
+    });
+  } catch (error) {
+    console.error("Error creating notification:", error);
+    res.status(500).json({
+      code: 500,
+      message: "Lỗi server khi tạo thông báo!",
+      error: error.message,
+    });
   }
-}
+};

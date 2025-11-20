@@ -1,5 +1,5 @@
-const ProductCategory = require("../../models/product-category.model")
-const Product = require("../../models/product.model")
+const ProductCategory = require("../../../models/product-category.model")
+const Product = require("../../../models/product.model")
 const productCategoryHelper = require("../helpers/product-category")
 
 module.exports.index = async (req, res) => {
